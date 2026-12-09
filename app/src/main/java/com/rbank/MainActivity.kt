@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -22,12 +21,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import com.rbank.feature.cards.CardsRoute
+import com.rbank.feature.home.HomeRoute
+import com.rbank.feature.payments.PaymentsRoute
+import com.rbank.feature.profile.ProfileRoute
 import com.rbank.ui.theme.RBankTheme
 
 class MainActivity : ComponentActivity() {
@@ -65,10 +66,13 @@ fun RBankApp() {
         }
     ) {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Home(
-                name = stringResource(currentDestination.label),
-                modifier = Modifier.padding(innerPadding)
-            )
+            val modifier = Modifier.padding(innerPadding)
+            when (currentDestination) {
+                AppDestinations.HOME -> HomeRoute(modifier)
+                AppDestinations.PAYMENTS -> PaymentsRoute(modifier)
+                AppDestinations.CARDS -> CardsRoute(modifier)
+                AppDestinations.PROFILE -> ProfileRoute(modifier)
+            }
         }
     }
 }
@@ -81,25 +85,4 @@ enum class AppDestinations(
     PAYMENTS(R.string.nav_payments, Icons.Default.CurrencyRupee),
     CARDS(R.string.nav_cards, Icons.Default.CreditCard),
     PROFILE(R.string.nav_profile, Icons.Default.AccountBox),
-}
-
-@Composable
-fun Home(name: String, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = name,
-            modifier = modifier
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun HomePreview() {
-    RBankTheme {
-        Home(stringResource(R.string.greeting_default_name))
-    }
 }
