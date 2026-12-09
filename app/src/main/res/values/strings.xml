@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">R Bank</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_payments">Payments</string>
+    <string name="nav_cards">Cards</string>
+    <string name="nav_profile">Profile</string>
+    <string name="greeting_default_name">Android</string>
 </resources>
