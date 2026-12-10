@@ -27,19 +27,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import com.rbank.feature.cards.CardsRoute
 import com.rbank.feature.home.HomeRoute
+import com.rbank.feature.login.LoginRoute
+import com.rbank.feature.login.data.AuthRepository
 import com.rbank.feature.payments.PaymentsRoute
 import com.rbank.feature.profile.ProfileRoute
 import com.rbank.ui.theme.RBankTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var authRepository: AuthRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val hasStoredLogin = authRepository.isLoggedIn()
         setContent {
             RBankTheme {
-                RBankApp()
+                RBankApp(startLoggedIn = hasStoredLogin)
             }
         }
     }
@@ -47,7 +55,23 @@ class MainActivity : ComponentActivity() {
 
 @PreviewScreenSizes
 @Composable
-fun RBankApp() {
+fun RBankApp(startLoggedIn: Boolean = false) {
+    var isLoggedIn by rememberSaveable { mutableStateOf(startLoggedIn) }
+
+    if (isLoggedIn) {
+        MainTabs()
+    } else {
+        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+            LoginRoute(
+                onLoggedIn = { isLoggedIn = true },
+                modifier = Modifier.padding(innerPadding),
+            )
+        }
+    }
+}
+
+@Composable
+private fun MainTabs() {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
 
     NavigationSuiteScaffold(

@@ -1,5 +1,13 @@
 <resources>
     <string name="app_name">R Bank</string>
+    <string name="login">Login</string>
+    <string name="login_username">Username</string>
+    <string name="login_username_required">Enter your username</string>
+    <string name="login_password">Password</string>
+    <string name="login_password_required">Enter your password</string>
+    <string name="login_show_password">Show password</string>
+    <string name="login_hide_password">Hide password</string>
+    <string name="login_invalid_credentials">Incorrect username or password</string>
     <string name="nav_home">Home</string>
     <string name="nav_payments">Payments</string>
     <string name="nav_cards">Cards</string>
