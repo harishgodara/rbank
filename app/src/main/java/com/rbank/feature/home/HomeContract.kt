@@ -10,10 +10,12 @@ data class HomeState(
     val isLoading: Boolean = false,
     val dashboard: Dashboard? = null,
     @StringRes val errorMessage: Int? = null,
+    val isBalanceVisible: Boolean = false,
 ) : UiState
 
 sealed interface HomeIntent : UiIntent {
     data object LoadDashboard : HomeIntent
+    data object ToggleBalanceVisibility : HomeIntent
 }
 
 sealed interface HomeEffect : UiEffect

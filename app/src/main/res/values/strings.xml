@@ -7,6 +7,9 @@
     <string name="home_welcome">Welcome back, %1$s</string>
     <string name="home_username">\@%1$s</string>
     <string name="home_your_accounts">Your accounts</string>
+    <string name="home_show_balances">Show balances</string>
+    <string name="home_hide_balances">Hide balances</string>
+    <string name="home_balance_hidden">Balance hidden</string>
     <string name="home_loading">Loading your accounts…</string>
     <string name="account_type_savings">Savings account</string>
     <string name="account_type_current">Current account</string>

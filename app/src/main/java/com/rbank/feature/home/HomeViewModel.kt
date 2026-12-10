@@ -20,6 +20,7 @@ class HomeViewModel @Inject constructor(
     override suspend fun handleIntent(intent: HomeIntent) {
         when (intent) {
             HomeIntent.LoadDashboard -> loadDashboard()
+            HomeIntent.ToggleBalanceVisibility -> setState { copy(isBalanceVisible = !isBalanceVisible) }
         }
     }
 

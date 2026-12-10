@@ -12,11 +12,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,12 +28,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rbank.R
+import com.rbank.core.utils.maskBalance
 import com.rbank.core.utils.maskEmail
 import com.rbank.feature.home.data.BankAccount
 import com.rbank.feature.home.data.Customer
@@ -54,13 +60,21 @@ fun HomeScreen(state: HomeState, onIntent: (HomeIntent) -> Unit, modifier: Modif
                 message = stringResource(state.errorMessage),
                 onRetry = { onIntent(HomeIntent.LoadDashboard) },
             )
-            state.dashboard != null -> DashboardContent(dashboard = state.dashboard)
+            state.dashboard != null -> DashboardContent(
+                dashboard = state.dashboard,
+                isBalanceVisible = state.isBalanceVisible,
+                onToggleBalance = { onIntent(HomeIntent.ToggleBalanceVisibility) },
+            )
         }
     }
 }
 
 @Composable
-private fun DashboardContent(dashboard: Dashboard) {
+private fun DashboardContent(
+    dashboard: Dashboard,
+    isBalanceVisible: Boolean,
+    onToggleBalance: () -> Unit,
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -68,14 +82,29 @@ private fun DashboardContent(dashboard: Dashboard) {
     ) {
         item { WelcomeHeader(customer = dashboard.customer) }
         item {
-            Text(
-                text = stringResource(R.string.home_your_accounts),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.home_your_accounts),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                IconButton(onClick = onToggleBalance) {
+                    Icon(
+                        imageVector = if (isBalanceVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                        contentDescription = stringResource(
+                            if (isBalanceVisible) R.string.home_hide_balances else R.string.home_show_balances,
+                        ),
+                    )
+                }
+            }
         }
         items(dashboard.accounts, key = { it.id }) { account ->
-            AccountCard(account = account)
+            AccountCard(account = account, isBalanceVisible = isBalanceVisible)
         }
     }
 }
@@ -104,12 +133,17 @@ private fun WelcomeHeader(customer: Customer) {
 }
 
 @Composable
-private fun AccountCard(account: BankAccount) {
-    val balance = remember(account.balance, account.currency) {
-        NumberFormat.getCurrencyInstance().apply {
-            currency = Currency.getInstance(account.currency)
-        }.format(account.balance)
+private fun AccountCard(account: BankAccount, isBalanceVisible: Boolean) {
+    val balance = remember(account.balance, account.currency, isBalanceVisible) {
+        if (isBalanceVisible) {
+            NumberFormat.getCurrencyInstance().apply {
+                currency = Currency.getInstance(account.currency)
+            }.format(account.balance)
+        } else {
+            maskBalance(account.currency)
+        }
     }
+    val hiddenDescription = stringResource(R.string.home_balance_hidden)
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -122,7 +156,15 @@ private fun AccountCard(account: BankAccount) {
                 Text(text = accountTypeLabel(account.type), style = MaterialTheme.typography.titleSmall)
                 Text(text = account.maskedNumber, style = MaterialTheme.typography.bodyMedium)
             }
-            Text(text = balance, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = balance,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = if (isBalanceVisible) {
+                    Modifier
+                } else {
+                    Modifier.semantics { contentDescription = hiddenDescription }
+                },
+            )
         }
     }
 }
