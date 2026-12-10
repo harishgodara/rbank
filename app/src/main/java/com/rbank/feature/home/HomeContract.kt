@@ -1,18 +1,19 @@
 package com.rbank.feature.home
 
+import androidx.annotation.StringRes
 import com.rbank.core.base.UiEffect
 import com.rbank.core.base.UiIntent
 import com.rbank.core.base.UiState
-import com.rbank.feature.home.data.Account
+import com.rbank.feature.home.data.Dashboard
 
 data class HomeState(
     val isLoading: Boolean = false,
-    val account: Account? = null,
-    val error: String? = null,
+    val dashboard: Dashboard? = null,
+    @StringRes val errorMessage: Int? = null,
 ) : UiState
 
 sealed interface HomeIntent : UiIntent {
-    data object LoadAccount : HomeIntent
+    data object LoadDashboard : HomeIntent
 }
 
 sealed interface HomeEffect : UiEffect

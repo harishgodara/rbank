@@ -10,25 +10,31 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rbank.R
-import com.rbank.feature.home.data.Account
-import com.rbank.feature.home.data.AccountSummary
-import com.rbank.feature.home.data.Transaction
+import com.rbank.core.utils.maskEmail
+import com.rbank.feature.home.data.BankAccount
+import com.rbank.feature.home.data.Customer
+import com.rbank.feature.home.data.Dashboard
 import com.rbank.ui.theme.RBankTheme
 import java.text.NumberFormat
 import java.util.Currency
@@ -43,106 +49,116 @@ fun HomeRoute(modifier: Modifier = Modifier, viewModel: HomeViewModel = hiltView
 fun HomeScreen(state: HomeState, onIntent: (HomeIntent) -> Unit, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when {
-            state.isLoading -> CircularProgressIndicator()
-            state.account != null -> AccountContent(account = state.account)
-            state.error != null -> ErrorContent(onRetry = { onIntent(HomeIntent.LoadAccount) })
+            state.isLoading -> LoadingContent()
+            state.errorMessage != null -> ErrorContent(
+                message = stringResource(state.errorMessage),
+                onRetry = { onIntent(HomeIntent.LoadDashboard) },
+            )
+            state.dashboard != null -> DashboardContent(dashboard = state.dashboard)
         }
     }
 }
 
 @Composable
-private fun AccountContent(account: Account) {
-    val formatter = NumberFormat.getCurrencyInstance().apply {
-        currency = Currency.getInstance(account.currency)
-    }
+private fun DashboardContent(dashboard: Dashboard) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { BalanceCard(account = account, format = formatter::format) }
+        item { WelcomeHeader(customer = dashboard.customer) }
         item {
             Text(
-                text = stringResource(R.string.home_recent_transactions),
+                text = stringResource(R.string.home_your_accounts),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
-        items(account.recentTransactions, key = { it.id }) { transaction ->
-            TransactionRow(transaction = transaction, format = formatter::format)
+        items(dashboard.accounts, key = { it.id }) { account ->
+            AccountCard(account = account)
         }
     }
 }
 
 @Composable
-private fun BalanceCard(account: Account, format: (Double) -> String) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+private fun WelcomeHeader(customer: Customer) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(text = account.accountHolder, style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "${account.accountType} · ${account.accountId}",
-                style = MaterialTheme.typography.bodySmall,
+                text = stringResource(R.string.home_welcome, customer.name),
+                style = MaterialTheme.typography.headlineSmall,
             )
             Text(
-                text = stringResource(R.string.home_available_balance),
-                style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(top = 12.dp),
+                text = stringResource(R.string.home_username, customer.username),
+                style = MaterialTheme.typography.bodyMedium,
             )
-            Text(
-                text = format(account.availableBalance),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                SummaryItem(stringResource(R.string.home_credits), format(account.summary.totalCredits))
-                SummaryItem(stringResource(R.string.home_debits), format(account.summary.totalDebits))
+            Text(text = maskEmail(customer.email), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun AccountCard(account: BankAccount) {
+    val balance = remember(account.balance, account.currency) {
+        NumberFormat.getCurrencyInstance().apply {
+            currency = Currency.getInstance(account.currency)
+        }.format(account.balance)
+    }
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = accountTypeLabel(account.type), style = MaterialTheme.typography.titleSmall)
+                Text(text = account.maskedNumber, style = MaterialTheme.typography.bodyMedium)
             }
+            Text(text = balance, style = MaterialTheme.typography.titleMedium)
         }
     }
 }
 
 @Composable
-private fun SummaryItem(label: String, value: String) {
-    Column {
-        Text(text = label, style = MaterialTheme.typography.labelSmall)
-        Text(text = value, style = MaterialTheme.typography.bodyMedium)
-    }
+private fun accountTypeLabel(type: String): String = when (type) {
+    "SAVINGS" -> stringResource(R.string.account_type_savings)
+    "CURRENT" -> stringResource(R.string.account_type_current)
+    "FIXED_DEPOSIT" -> stringResource(R.string.account_type_fixed_deposit)
+    else -> type.replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }
 }
 
 @Composable
-private fun TransactionRow(transaction: Transaction, format: (Double) -> String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = transaction.description, style = MaterialTheme.typography.bodyLarge)
-            Text(text = transaction.date, style = MaterialTheme.typography.bodySmall)
-        }
-        val sign = if (transaction.isCredit) "+" else "-"
-        Text(
-            text = "$sign${format(transaction.amount)}",
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (transaction.isCredit) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
-        )
-    }
-}
-
-@Composable
-private fun ErrorContent(onRetry: () -> Unit) {
+private fun LoadingContent() {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(text = stringResource(R.string.home_error))
+        CircularProgressIndicator()
+        Text(text = stringResource(R.string.home_loading), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun ErrorContent(message: String, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier.padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Default.CloudOff,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+        )
+        Text(text = message, textAlign = TextAlign.Center)
         Button(onClick = onRetry) {
             Text(text = stringResource(R.string.retry))
         }
@@ -155,22 +171,23 @@ private fun HomeScreenPreview() {
     RBankTheme {
         HomeScreen(
             state = HomeState(
-                account = Account(
-                    accountId = "ACC-908172",
-                    accountHolder = "Ananya Sharma",
-                    bankName = "R Bank",
-                    accountType = "SAVINGS",
-                    currency = "INR",
-                    currentBalance = 148250.75,
-                    availableBalance = 148250.75,
-                    summary = AccountSummary(112000.0, 94500.75, 58250.0, 148250.75),
-                    recentTransactions = listOf(
-                        Transaction("TXN-1001", "2026-11-28", "Salary Credit", "CREDIT", 85000.0, 148250.75),
-                        Transaction("TXN-1002", "2026-11-25", "UPI - Grocery Store", "DEBIT", 1450.0, 63250.75),
+                dashboard = Dashboard(
+                    customer = Customer("Ananya Sharma", "testuser", "ananya.sharma@example.com"),
+                    accounts = listOf(
+                        BankAccount("ACC-1001", "SAVINGS", "50100234569081", 148250.75, "INR"),
+                        BankAccount("ACC-1002", "CURRENT", "50200987654321", 52300.0, "INR"),
                     ),
                 ),
             ),
             onIntent = {},
         )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun HomeScreenErrorPreview() {
+    RBankTheme {
+        HomeScreen(state = HomeState(errorMessage = R.string.error_no_internet), onIntent = {})
     }
 }

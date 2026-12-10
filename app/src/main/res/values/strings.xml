@@ -4,10 +4,18 @@
     <string name="nav_payments">Payments</string>
     <string name="nav_cards">Cards</string>
     <string name="nav_profile">Profile</string>
-    <string name="home_available_balance">Available balance</string>
-    <string name="home_credits">Credits</string>
-    <string name="home_debits">Debits</string>
-    <string name="home_recent_transactions">Recent transactions</string>
-    <string name="home_error">Couldn\'t load your account</string>
+    <string name="home_welcome">Welcome back, %1$s</string>
+    <string name="home_username">\@%1$s</string>
+    <string name="home_your_accounts">Your accounts</string>
+    <string name="home_loading">Loading your accounts…</string>
+    <string name="account_type_savings">Savings account</string>
+    <string name="account_type_current">Current account</string>
+    <string name="account_type_fixed_deposit">Fixed deposit</string>
+    <string name="error_no_internet">No internet connection. Check your network and try again.</string>
+    <string name="error_timeout">The server is taking too long to respond. Please try again.</string>
+    <string name="error_server">Our servers are having trouble right now. Please try again in a few minutes.</string>
+    <string name="error_request_failed">We couldn\'t load your accounts. Please try again later.</string>
+    <string name="error_unexpected_response">We received an unexpected response from the server. Please try again later.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
     <string name="retry">Retry</string>
 </resources>

@@ -5,6 +5,6 @@ import retrofit2.http.GET
 
 interface HomeApi {
 
-    @GET(ApiEndpoints.ACCOUNT)
-    suspend fun getAccount(): Account
+    @GET(ApiEndpoints.DASHBOARD)
+    suspend fun getDashboard(): Dashboard
 }

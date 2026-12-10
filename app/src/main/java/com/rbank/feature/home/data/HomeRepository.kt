@@ -9,8 +9,8 @@ class HomeRepository @Inject constructor(
     private val homeApi: HomeApi,
 ) {
 
-    suspend fun getAccount(): Result<Account> = try {
-        Result.success(homeApi.getAccount())
+    suspend fun getDashboard(): Result<Dashboard> = try {
+        Result.success(homeApi.getDashboard())
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
