@@ -4,4 +4,10 @@
     <string name="nav_payments">Payments</string>
     <string name="nav_cards">Cards</string>
     <string name="nav_profile">Profile</string>
+    <string name="home_available_balance">Available balance</string>
+    <string name="home_credits">Credits</string>
+    <string name="home_debits">Debits</string>
+    <string name="home_recent_transactions">Recent transactions</string>
+    <string name="home_error">Couldn\'t load your account</string>
+    <string name="retry">Retry</string>
 </resources>

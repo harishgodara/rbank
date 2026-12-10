@@ -30,7 +30,9 @@ import com.rbank.feature.home.HomeRoute
 import com.rbank.feature.payments.PaymentsRoute
 import com.rbank.feature.profile.ProfileRoute
 import com.rbank.ui.theme.RBankTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
