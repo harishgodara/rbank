@@ -1,5 +1,7 @@
 package com.rbank.di
 
+import com.rbank.core.locale.LanguageRepository
+import com.rbank.core.locale.LanguageRepositoryImpl
 import com.rbank.feature.home.data.HomeRepository
 import com.rbank.feature.home.data.HomeRepositoryImpl
 import com.rbank.feature.login.data.AuthRepository
@@ -18,4 +20,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
+
+    @Binds
+    abstract fun bindLanguageRepository(impl: LanguageRepositoryImpl): LanguageRepository
 }

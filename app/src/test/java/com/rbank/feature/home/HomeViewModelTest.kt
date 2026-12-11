@@ -7,6 +7,7 @@ import com.rbank.testing.MainDispatcherRule
 import com.rbank.testing.sampleDashboard
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -31,6 +32,17 @@ class HomeViewModelTest {
         assertEquals(sampleDashboard, state.dashboard)
         assertFalse(state.isLoading)
         assertNull(state.errorMessage)
+        assertEquals(1, repository.getDashboardCalls)
+    }
+
+    @Test
+    fun `uses dashboard already loaded during splash without calling the api again`() = runTest {
+        repository.getDashboard()
+
+        val viewModel = createViewModel()
+
+        assertEquals(sampleDashboard, viewModel.uiState.value.dashboard)
+        assertFalse(viewModel.uiState.value.isLoading)
         assertEquals(1, repository.getDashboardCalls)
     }
 

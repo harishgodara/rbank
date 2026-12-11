@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -134,13 +135,14 @@ private fun WelcomeHeader(customer: Customer) {
 
 @Composable
 private fun AccountCard(account: BankAccount, isBalanceVisible: Boolean) {
-    val balance = remember(account.balance, account.currency, isBalanceVisible) {
+    val locale = LocalConfiguration.current.locales[0]
+    val balance = remember(account.balance, account.currency, isBalanceVisible, locale) {
         if (isBalanceVisible) {
-            NumberFormat.getCurrencyInstance().apply {
+            NumberFormat.getCurrencyInstance(locale).apply {
                 currency = Currency.getInstance(account.currency)
             }.format(account.balance)
         } else {
-            maskBalance(account.currency)
+            maskBalance(account.currency, locale)
         }
     }
     val hiddenDescription = stringResource(R.string.home_balance_hidden)

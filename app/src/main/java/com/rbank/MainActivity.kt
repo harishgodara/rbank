@@ -3,9 +3,10 @@ package com.rbank
 import android.content.Intent
 import android.os.Bundle
 import androidx.annotation.StringRes
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -26,29 +27,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rbank.feature.cards.CardsRoute
 import com.rbank.feature.home.HomeRoute
 import com.rbank.feature.login.LoginRoute
-import com.rbank.feature.login.data.AuthRepository
 import com.rbank.feature.payments.PaymentsRoute
 import com.rbank.feature.profile.ProfileRoute
+import com.rbank.feature.startup.StartupViewModel
 import com.rbank.ui.theme.RBankTheme
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
 
-    @Inject
-    lateinit var authRepository: AuthRepository
+    private val startupViewModel: StartupViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen().setKeepOnScreenCondition { !startupViewModel.state.value.isReady }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val hasStoredLogin = authRepository.isLoggedIn()
         setContent {
-            RBankTheme {
-                RBankApp(startLoggedIn = hasStoredLogin, onLoggedOut = ::restartFresh)
+            val startup by startupViewModel.state.collectAsStateWithLifecycle()
+            if (startup.isReady) {
+                RBankTheme {
+                    RBankApp(startLoggedIn = startup.isLoggedIn, onLoggedOut = ::restartFresh)
+                }
             }
         }
     }

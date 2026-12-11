@@ -14,7 +14,12 @@ class HomeViewModel @Inject constructor(
 ) : BaseViewModel<HomeState, HomeIntent, HomeEffect>(crashReporter) {
 
     init {
-        onIntent(HomeIntent.LoadDashboard)
+        val cached = homeRepository.dashboard.value
+        if (cached != null) {
+            setState { copy(dashboard = cached) }
+        } else {
+            onIntent(HomeIntent.LoadDashboard)
+        }
     }
 
     override fun createInitialState(): HomeState = HomeState()

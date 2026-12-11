@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">R Bank</string>
+    <string name="app_name" translatable="false">R Bank</string>
     <string name="login">Login</string>
     <string name="login_username">Username</string>
     <string name="login_username_required">Enter your username</string>
@@ -17,7 +17,7 @@
     <string name="nav_cards">Cards</string>
     <string name="nav_profile">Profile</string>
     <string name="home_welcome">Welcome back, %1$s</string>
-    <string name="home_username">\@%1$s</string>
+    <string name="home_username" translatable="false">\@%1$s</string>
     <string name="home_your_accounts">Your accounts</string>
     <string name="home_show_balances">Show balances</string>
     <string name="home_hide_balances">Hide balances</string>
@@ -33,4 +33,10 @@
     <string name="error_unexpected_response">We received an unexpected response from the server. Please try again later.</string>
     <string name="error_generic">Something went wrong. Please try again.</string>
     <string name="retry">Retry</string>
+    <string name="cancel">Cancel</string>
+    <string name="profile_language">Language</string>
+    <string name="profile_choose_language">Choose language</string>
+    <string name="language_system_default">System default</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_hindi" translatable="false">हिन्दी</string>
 </resources>
