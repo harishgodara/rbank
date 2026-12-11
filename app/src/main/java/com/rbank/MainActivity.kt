@@ -1,5 +1,6 @@
 package com.rbank
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.annotation.StringRes
 import androidx.activity.ComponentActivity
@@ -47,19 +48,26 @@ class MainActivity : ComponentActivity() {
         val hasStoredLogin = authRepository.isLoggedIn()
         setContent {
             RBankTheme {
-                RBankApp(startLoggedIn = hasStoredLogin)
+                RBankApp(startLoggedIn = hasStoredLogin, onLoggedOut = ::restartFresh)
             }
         }
+    }
+
+    private fun restartFresh() {
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        )
     }
 }
 
 @PreviewScreenSizes
 @Composable
-fun RBankApp(startLoggedIn: Boolean = false) {
+fun RBankApp(startLoggedIn: Boolean = false, onLoggedOut: () -> Unit = {}) {
     var isLoggedIn by rememberSaveable { mutableStateOf(startLoggedIn) }
 
     if (isLoggedIn) {
-        MainTabs()
+        MainTabs(onLoggedOut = onLoggedOut)
     } else {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             LoginRoute(
@@ -71,7 +79,7 @@ fun RBankApp(startLoggedIn: Boolean = false) {
 }
 
 @Composable
-private fun MainTabs() {
+private fun MainTabs(onLoggedOut: () -> Unit) {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
 
     NavigationSuiteScaffold(
@@ -97,7 +105,7 @@ private fun MainTabs() {
                 AppDestinations.HOME -> HomeRoute(modifier)
                 AppDestinations.PAYMENTS -> PaymentsRoute(modifier)
                 AppDestinations.CARDS -> CardsRoute(modifier)
-                AppDestinations.PROFILE -> ProfileRoute(modifier)
+                AppDestinations.PROFILE -> ProfileRoute(onLoggedOut = onLoggedOut, modifier = modifier)
             }
         }
     }

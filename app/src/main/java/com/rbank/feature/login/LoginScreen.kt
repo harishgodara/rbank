@@ -151,7 +151,7 @@ fun LoginScreen(state: LoginState, onIntent: (LoginIntent) -> Unit, modifier: Mo
 @Composable
 private fun LoginScreenPreview() {
     RBankTheme {
-        LoginScreen(state = LoginState(username = ""), onIntent = {})
+        LoginScreen(state = LoginState(), onIntent = {})
     }
 }
 

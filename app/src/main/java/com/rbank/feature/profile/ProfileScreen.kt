@@ -1,31 +1,122 @@
 package com.rbank.feature.profile
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rbank.R
-import com.rbank.core.ui.ScreenContent
+import com.rbank.core.utils.maskEmail
+import com.rbank.feature.home.data.Customer
 import com.rbank.ui.theme.RBankTheme
 
 @Composable
-fun ProfileRoute(modifier: Modifier = Modifier, viewModel: ProfileViewModel = viewModel()) {
+fun ProfileRoute(
+    onLoggedOut: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: ProfileViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentOnLoggedOut by rememberUpdatedState(onLoggedOut)
+    LaunchedEffect(viewModel) {
+        viewModel.effect.collect { effect ->
+            when (effect) {
+                ProfileEffect.LoggedOut -> currentOnLoggedOut()
+            }
+        }
+    }
     ProfileScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
 }
 
 @Composable
 fun ProfileScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit, modifier: Modifier = Modifier) {
-    ScreenContent(title = stringResource(R.string.nav_profile), modifier = modifier)
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Default.AccountCircle,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .padding(top = 24.dp)
+                .size(96.dp),
+        )
+        if (state.customer != null) {
+            UserInfo(customer = state.customer)
+        } else {
+            CircularProgressIndicator()
+        }
+        Button(
+            onClick = { onIntent(ProfileIntent.Logout) },
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+        ) {
+            Icon(imageVector = Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+            Text(text = stringResource(R.string.profile_logout), modifier = Modifier.padding(start = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun UserInfo(customer: Customer) {
+    Text(text = customer.name, style = MaterialTheme.typography.headlineSmall)
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            InfoRow(label = stringResource(R.string.profile_username), value = customer.username)
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            InfoRow(label = stringResource(R.string.profile_email), value = maskEmail(customer.email))
+        }
+    }
+}
+
+@Composable
+private fun InfoRow(label: String, value: String) {
+    Column {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(text = value, style = MaterialTheme.typography.bodyLarge)
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun ProfileScreenPreview() {
     RBankTheme {
-        ProfileScreen(state = ProfileState, onIntent = {})
+        ProfileScreen(
+            state = ProfileState(customer = Customer("Ananya Sharma", "testuser", "ananya.sharma@example.com")),
+            onIntent = {},
+        )
     }
 }
