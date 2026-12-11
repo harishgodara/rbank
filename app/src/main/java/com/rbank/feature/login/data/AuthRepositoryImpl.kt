@@ -16,19 +16,17 @@ class AuthRepositoryImpl @Inject constructor(
     private val prefs: SharedPreferences,
 ) : AuthRepository {
 
+    init {
+        if (prefs.contains(KEY_LEGACY_PASSWORD)) prefs.edit { remove(KEY_LEGACY_PASSWORD) }
+    }
+
     override fun login(username: String, password: String): Boolean {
         if (!isValidLogin(username, password)) return false
-        prefs.edit {
-            putString(KEY_USERNAME, username)
-            putString(KEY_PASSWORD, password)
-        }
+        prefs.edit { putString(KEY_USERNAME, username) }
         return true
     }
 
-    override fun isLoggedIn(): Boolean = isValidLogin(
-        prefs.getString(KEY_USERNAME, null).orEmpty(),
-        prefs.getString(KEY_PASSWORD, null).orEmpty(),
-    )
+    override fun isLoggedIn(): Boolean = prefs.getString(KEY_USERNAME, null) != null
 
     override fun savedUsername(): String? = prefs.getString(KEY_USERNAME, null)
 
@@ -38,6 +36,6 @@ class AuthRepositoryImpl @Inject constructor(
 
     private companion object {
         const val KEY_USERNAME = "username"
-        const val KEY_PASSWORD = "password"
+        const val KEY_LEGACY_PASSWORD = "password"
     }
 }
