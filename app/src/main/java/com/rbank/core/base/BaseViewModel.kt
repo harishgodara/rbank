@@ -3,7 +3,6 @@ package com.rbank.core.base
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rbank.core.crash.CrashReporter
-import com.rbank.core.crash.NoOpCrashReporter
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
@@ -18,7 +17,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 abstract class BaseViewModel<S : UiState, I : UiIntent, E : UiEffect>(
-    private val crashReporter: CrashReporter = NoOpCrashReporter,
+    private val crashReporter: CrashReporter,
 ) : ViewModel() {
 
     protected abstract fun createInitialState(): S

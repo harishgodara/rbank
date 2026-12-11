@@ -5,14 +5,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rbank.R
 import com.rbank.core.ui.ScreenContent
 import com.rbank.ui.theme.RBankTheme
 
 @Composable
-fun PaymentsRoute(modifier: Modifier = Modifier, viewModel: PaymentsViewModel = viewModel()) {
+fun PaymentsRoute(modifier: Modifier = Modifier, viewModel: PaymentsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     PaymentsScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
 }

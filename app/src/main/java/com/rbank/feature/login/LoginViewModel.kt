@@ -1,6 +1,7 @@
 package com.rbank.feature.login
 
 import com.rbank.core.base.BaseViewModel
+import com.rbank.core.crash.CrashReporter
 import com.rbank.feature.login.data.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -8,7 +9,8 @@ import javax.inject.Inject
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val authRepository: AuthRepository,
-) : BaseViewModel<LoginState, LoginIntent, LoginEffect>() {
+    crashReporter: CrashReporter,
+) : BaseViewModel<LoginState, LoginIntent, LoginEffect>(crashReporter) {
 
     override fun createInitialState(): LoginState = LoginState()
 
