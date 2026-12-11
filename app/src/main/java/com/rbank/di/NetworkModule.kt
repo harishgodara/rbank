@@ -6,6 +6,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import io.sentry.okhttp.SentryOkHttpInterceptor
 import java.util.concurrent.TimeUnit
 import javax.inject.Qualifier
 import javax.inject.Singleton
@@ -24,6 +25,10 @@ annotation class LoggingInterceptorQualifier
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class HeaderInterceptorQualifier
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class SentryInterceptorQualifier
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -65,11 +70,18 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    @SentryInterceptorQualifier
+    fun provideSentryInterceptor(): Interceptor = SentryOkHttpInterceptor()
+
+    @Provides
+    @Singleton
     fun provideOkHttpClient(
         @LoggingInterceptorQualifier logging: Interceptor,
         @HeaderInterceptorQualifier headers: Interceptor,
+        @SentryInterceptorQualifier sentry: Interceptor,
     ): OkHttpClient = OkHttpClient.Builder()
         .addInterceptor(headers)
+        .addInterceptor(sentry)
         .addInterceptor(logging)
         .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)

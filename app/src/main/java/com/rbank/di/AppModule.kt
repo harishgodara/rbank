@@ -3,7 +3,7 @@ package com.rbank.di
 import android.content.Context
 import android.content.SharedPreferences
 import com.rbank.core.crash.CrashReporter
-import com.rbank.core.crash.NoOpCrashReporter
+import com.rbank.core.crash.SentryCrashReporter
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -24,5 +24,5 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideCrashReporter(): CrashReporter = NoOpCrashReporter
+    fun provideCrashReporter(): CrashReporter = SentryCrashReporter()
 }
