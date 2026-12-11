@@ -7,6 +7,7 @@ import com.rbank.feature.home.data.Customer
 
 data class ProfileState(
     val customer: Customer? = null,
+    val savedUsername: String? = null,
 ) : UiState
 
 sealed interface ProfileIntent : UiIntent {

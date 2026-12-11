@@ -16,6 +16,7 @@ class ProfileViewModel @Inject constructor(
 ) : BaseViewModel<ProfileState, ProfileIntent, ProfileEffect>() {
 
     init {
+        setState { copy(savedUsername = authRepository.savedUsername()) }
         viewModelScope.launch {
             homeRepository.dashboard.filterNotNull().collect { dashboard ->
                 setState { copy(customer = dashboard.customer) }

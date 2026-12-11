@@ -33,6 +33,8 @@ class AuthRepository @Inject constructor(
         prefs.getString(KEY_PASSWORD, null).orEmpty(),
     )
 
+    fun savedUsername(): String? = prefs.getString(KEY_USERNAME, null)
+
     fun logout() {
         prefs.edit { clear() }
     }

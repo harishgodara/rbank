@@ -12,7 +12,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,7 +70,7 @@ fun ProfileScreen(state: ProfileState, onIntent: (ProfileIntent) -> Unit, modifi
         if (state.customer != null) {
             UserInfo(customer = state.customer)
         } else {
-            CircularProgressIndicator()
+            BasicUserInfo(username = state.savedUsername.orEmpty())
         }
         Button(
             onClick = { onIntent(ProfileIntent.Logout) },
@@ -99,6 +98,21 @@ private fun UserInfo(customer: Customer) {
 }
 
 @Composable
+private fun BasicUserInfo(username: String) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            InfoRow(label = stringResource(R.string.profile_username), value = username)
+            Text(
+                text = stringResource(R.string.profile_details_unavailable),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
+    }
+}
+
+@Composable
 private fun InfoRow(label: String, value: String) {
     Column {
         Text(
@@ -118,5 +132,13 @@ private fun ProfileScreenPreview() {
             state = ProfileState(customer = Customer("Ananya Sharma", "testuser", "ananya.sharma@example.com")),
             onIntent = {},
         )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ProfileScreenWithoutDetailsPreview() {
+    RBankTheme {
+        ProfileScreen(state = ProfileState(savedUsername = "testuser"), onIntent = {})
     }
 }

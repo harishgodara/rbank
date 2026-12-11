@@ -10,6 +10,7 @@
     <string name="profile_username">Username</string>
     <string name="profile_email">Email</string>
     <string name="profile_logout">Logout</string>
+    <string name="profile_details_unavailable">Your name and email will appear here once your accounts load on Home.</string>
     <string name="login_invalid_credentials">Incorrect username or password</string>
     <string name="nav_home">Home</string>
     <string name="nav_payments">Payments</string>
